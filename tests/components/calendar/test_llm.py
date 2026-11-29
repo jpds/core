@@ -46,6 +46,9 @@ async def test_get_tools_no_exposed_calendar(hass: HomeAssistant) -> None:
     async_expose_entity(hass, "conversation", ENTITY_ID, False)
     result = await llm_component.async_get_tools(hass, _llm_context(), "assist")
     assert "calendar__get_events" not in [tool.name for tool in result.tools]
+    assert (
+        result.prompt is None or calendar_llm.CALENDAR_LLM_PROMPT not in result.prompt
+    )
     assert calendar_llm.async_get_tools(hass, _llm_context(), "assist") is None
 
 
@@ -58,6 +61,8 @@ async def test_calendar_get_events_tool(hass: HomeAssistant) -> None:
     """Test the calendar get events tool is exposed and works via the platform."""
     llm_context = _llm_context()
     result = await llm_component.async_get_tools(hass, llm_context, "assist")
+    assert result.prompt is not None
+    assert calendar_llm.CALENDAR_LLM_PROMPT in result.prompt
     tool = next(
         (tool for tool in result.tools if tool.name == "calendar__get_events"), None
     )

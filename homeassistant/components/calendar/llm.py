@@ -22,6 +22,13 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SERVICE_GET_EVENTS
 
+CALENDAR_LLM_PROMPT = (
+    "The home has calendars."
+    " When the user asks about events, appointments, or schedules,"
+    " look them up with the calendar__get_events tool"
+    " before answering; ask the user only if the calendar does not contain the answer."
+)
+
 
 class CalendarGetEventsTool(Tool):
     """LLM Tool allowing querying a calendar."""
@@ -113,4 +120,4 @@ def async_get_tools(
 
     if not names:
         return None
-    return LLMTools(tools=[CalendarGetEventsTool(names)])
+    return LLMTools(tools=[CalendarGetEventsTool(names)], prompt=CALENDAR_LLM_PROMPT)
